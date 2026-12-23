@@ -1,0 +1,45 @@
+# Runs MediCart on the server. deploy.sh sets IMAGE_TAG and DB_PASSWORD.
+services:
+  db:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: medicart
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set}
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d medicart"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    image: ghcr.io/zahriqudsi/medicart-api:${IMAGE_TAG:?IMAGE_TAG is not set}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://postgres:${DB_PASSWORD}@db:5432/medicart
+      # Shown in the site footer, so we can see which commit is live.
+      APP_VERSION: ${IMAGE_TAG}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  web:
+    image: ghcr.io/zahriqudsi/medicart-web:${IMAGE_TAG}
+    restart: unless-stopped
+    # The only container that can be reached from outside the server.
+    ports:
+      - "80:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+# Keeps the orders when the containers are replaced.
+volumes:
+  db-data:
