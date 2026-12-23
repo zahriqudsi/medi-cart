@@ -7,6 +7,6 @@ export function calculateTotals(lines) {
     (sum, line) => sum + line.unitPriceCents * line.quantity,
     0,
   );
-  const deliveryCents = subtotalCents >= FREE_DELIVERY_FROM_CENTS ? 0 : DELIVERY_FEE_CENTS;
+  const deliveryCents = subtotalCents >= FREE_DELIVERY_FROM_CENTS ? DELIVERY_FEE_CENTS : 0;
   return { subtotalCents, deliveryCents, totalCents: subtotalCents + deliveryCents };
 }
