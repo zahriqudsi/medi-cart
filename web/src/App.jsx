@@ -48,7 +48,7 @@ export function App() {
     <>
       <header>
         <h1>MediCart</h1>
-        <p>Pharmacy essentials, delivered to your door. Have a Nice day!</p>
+        <p>Pharmacy essentials, delivered to your door</p>
       </header>
 
       <main>
